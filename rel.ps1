@@ -1,7 +1,22 @@
 #Requires -Version 7.3
 
 <#
-Run the release validation sequence.
+=================================
+rel.ps1 (SE THEORY REFERENCE KIT)
+=================================
+Updated: 2026-12-19
+
+Run the repository release-validation sequence.
+Build and validate the local Python distribution without publishing.
+
+Pre-checks:
+- .github/workflows/ci-python-zensical.yml
+- sit.ps1
+
+Run with:
+
+.\sit.ps1
+.\rel.ps1
 #>
 
 Set-StrictMode -Version Latest
@@ -17,9 +32,7 @@ function Invoke-Step {
         [string]$Command,
 
         [Parameter(Mandatory = $true)]
-        [scriptblock]$Script,
-
-        [int[]]$AllowedExitCodes = @(0)
+        [scriptblock]$Script
     )
 
     Write-Host ""
@@ -28,129 +41,74 @@ function Invoke-Step {
     Write-Host "============================================================"
     Write-Host $Command
 
-    $oldNativeErrorPreference = $PSNativeCommandUseErrorActionPreference
-
-    try {
-        # WHY: Capture and evaluate native exit codes ourselves so selected
-        # advisory commands may report findings without stopping the release.
-        $PSNativeCommandUseErrorActionPreference = $false
-
-        & $Script
-        $exitCode = $LASTEXITCODE
-    }
-    finally {
-        $PSNativeCommandUseErrorActionPreference = $oldNativeErrorPreference
-    }
-
-    if ($exitCode -notin $AllowedExitCodes) {
-        throw "$Section failed with exit code $exitCode."
-    }
-
-    if ($exitCode -ne 0) {
-        Write-Host ""
-        Write-Host "Command reported findings with allowed exit code $exitCode."
-        Write-Host "Release validation will continue."
-    }
+    & $Script
 }
 
 # ============================================================
-# === A) Toolchain refresh ===
+# === C) Check local package command surface ===
 # ============================================================
 
-Invoke-Step "A1) Sync Python tooling" "uv lock --upgrade && uv sync --extra dev --extra docs" {
-    uv lock --upgrade
-    uv sync --extra dev --extra docs
-}
-
-Invoke-Step "A2) Install pre-commit hooks & update" "uvx pre-commit install && uvx pre-commit autoupdate" {
-    uvx pre-commit install
-    uvx pre-commit autoupdate
-}
-
-# ============================================================
-# === C) Package command surface and manifest validation ===
-# ============================================================
-
-Invoke-Step "C1) Confirm public command is installed" "uv run se-theory-reference --help" {
-    uv run se-theory-reference --help
-}
-
-Invoke-Step "C2) Confirm validate subcommand is exposed" "uv run se-theory-reference validate --help" {
-    uv run se-theory-reference validate --help
-}
-
-Invoke-Step "C3) Confirm scaffold subcommand is exposed" "uv run se-theory-reference scaffold --help" {
-    uv run se-theory-reference scaffold --help
-}
-
-Invoke-Step "C4) Confirm export subcommand is exposed" "uv run se-theory-reference export --help" {
-    uv run se-theory-reference export --help
-}
-
-Invoke-Step "C5) Confirm catalog subcommand is exposed" "uv run se-theory-reference catalog --help" {
-    uv run se-theory-reference catalog --help
-}
-
-Invoke-Step "C6) Confirm inspect subcommand is exposed" "uv run se-theory-reference inspect --help" {
-    uv run se-theory-reference inspect --help
-}
-
-Invoke-Step "C7) Validate SE manifest against the published manifest schema" "uvx --from se-manifest-schema se-manifest validate-manifest --path SE_MANIFEST.toml --strict" {
-    uvx --from se-manifest-schema se-manifest validate-manifest --path SE_MANIFEST.toml --strict
-}
-
-# ============================================================
-# === D) Pre-commit and Python tests ===
-# ============================================================
-
-Invoke-Step "D1) Stage all changes so pre-commit sees tracked/staged files" "git add -A" {
-    git add -A
+Invoke-Step `
+    "C1) Confirm public command is installed" `
+    "uv run se-theory-reference-kit --help" {
+    uv run se-theory-reference-kit --help
 }
 
 Invoke-Step `
-    "D2) Run pre-commit checks" `
-    "uvx pre-commit run --all-files" `
-    -AllowedExitCodes @(0, 1) {
-    uvx pre-commit run --all-files
-}
-
-Invoke-Step "D3) Run pre-commit checks again after autofixes" "uvx pre-commit run --all-files" {
-    uvx pre-commit run --all-files
-}
-
-Invoke-Step "D4) Run Python tests" "uv run python -m pytest" {
-    uv run python -m pytest
-}
-
-Invoke-Step "D5) Run Pyright" "uv run python -m pyright" {
-    uv run python -m pyright
+    "C2) Confirm validate subcommand is exposed" `
+    "uv run se-theory-reference-kit validate --help" {
+    uv run se-theory-reference-kit validate --help
 }
 
 Invoke-Step `
-    "D6) Run pre-commit checks" `
-    "uvx pre-commit run --all-files" `
-    -AllowedExitCodes @(0, 1) {
-    uvx pre-commit run --all-files
+    "C3) Confirm scaffold subcommand is exposed" `
+    "uv run se-theory-reference-kit scaffold --help" {
+    uv run se-theory-reference-kit scaffold --help
 }
 
-Invoke-Step "D7) Run final pre-commit check after tests/type checks" "uvx pre-commit run --all-files" {
-    uvx pre-commit run --all-files
+Invoke-Step `
+    "C4) Confirm export subcommand is exposed" `
+    "uv run se-theory-reference-kit export --help" {
+    uv run se-theory-reference-kit export --help
+}
+
+Invoke-Step `
+    "C5) Confirm catalog subcommand is exposed" `
+    "uv run se-theory-reference-kit catalog --help" {
+    uv run se-theory-reference-kit catalog --help
+}
+
+Invoke-Step `
+    "C6) Confirm inspect subcommand is exposed" `
+    "uv run se-theory-reference-kit inspect --help" {
+    uv run se-theory-reference-kit inspect --help
 }
 
 # ============================================================
-# === E) Documentation ===
+# === D) DO SE PROJECT CHECKS ===
 # ============================================================
 
-Invoke-Step "E1) Build documentation" "uv run python -m zensical build" {
-    uv run python -m zensical build
+Invoke-Step "D1) Validate CITATION.cff" "uvx cffconvert --validate" {
+    uvx cffconvert --validate
+}
+
+Invoke-Step "D2) Validate SE manifest" "uvx se-manifest-schema validate-manifest --strict" {
+    uvx se-manifest-schema validate-manifest --strict
+}
+
+Invoke-Step "D3) Check Markdown with markdownlint" "npx markdownlint-cli2" {
+    npx markdownlint-cli2
 }
 
 # ============================================================
-# === F) Architectural and code-health checks ===
+# === E) Architectural and code-health checks ===
 # ============================================================
 
-Invoke-Step "F0) Check import layers" "`$env:PYTHONPATH = 'src'; uvx --python 3.13 --from import-linter lint-imports --config .github/.importlinter" {
+Invoke-Step `
+    "E1) Check import layers" `
+    "uvx --python 3.13 --from import-linter lint-imports --config .github/.importlinter" {
     $oldPythonPath = $env:PYTHONPATH
+
     try {
         $env:PYTHONPATH = "src"
         uvx --python 3.13 --from import-linter lint-imports --config .github/.importlinter
@@ -161,34 +119,80 @@ Invoke-Step "F0) Check import layers" "`$env:PYTHONPATH = 'src'; uvx --python 3.
 }
 
 Invoke-Step `
-    "F1) Find dead code" `
-    "uvx --with-editable . vulture src/se_theory_reference_kit" `
-    -AllowedExitCodes @(0, 3) {
-    uvx --with-editable . vulture src/se_theory_reference_kit
+    "E2) Find dead code" `
+    "uvx --with-editable . vulture src/se_theory_reference_kit" {
+    # WHY: Vulture exit code 3 reports potentially unused code.
+    #      Treat findings as advisory and fail on execution errors.
+    $oldNativeErrorPreference = $PSNativeCommandUseErrorActionPreference
+
+    try {
+        $PSNativeCommandUseErrorActionPreference = $false
+
+        uvx --with-editable . vulture src/se_theory_reference_kit
+        $exitCode = $LASTEXITCODE
+    }
+    finally {
+        $PSNativeCommandUseErrorActionPreference = $oldNativeErrorPreference
+    }
+
+    if ($exitCode -notin @(0, 3)) {
+        throw "Vulture failed with exit code $exitCode."
+    }
+
+    if ($exitCode -eq 3) {
+        Write-Host "Vulture reported potentially unused code."
+        Write-Host "Release validation will continue."
+    }
 }
 
-Invoke-Step "F2) Check complexity; any output means C-or-worse complexity exists" "uvx radon cc src/se_theory_reference_kit -s -a -n C" {
+Invoke-Step `
+    "E3) Report complexity of C or worse" `
+    "uvx radon cc src/se_theory_reference_kit -s -a -n C" {
     uvx radon cc src/se_theory_reference_kit -s -a -n C
 }
 
-Invoke-Step "F3) Report raw code metrics" "uvx radon raw src/se_theory_reference_kit -j | uv run python -c `"import json, sys; data=json.load(sys.stdin); keys=('loc','lloc','sloc','comments','multi','blank','single_comments'); totals={k:sum(file[k] for file in data.values()) for k in keys}; print('\n'.join(f'{k.upper()}: {v}' for k,v in totals.items()))`"" {
+Invoke-Step `
+    "E4) Report raw code metrics" `
+    "uvx radon raw src/se_theory_reference_kit -j" {
     uvx radon raw src/se_theory_reference_kit -j |
-        uv run python -c "import json, sys; data=json.load(sys.stdin); keys=('loc','lloc','sloc','comments','multi','blank','single_comments'); totals={k:sum(file[k] for file in data.values()) for k in keys}; print('\n'.join(f'{k.upper()}: {v}' for k,v in totals.items()))"
+        uv run python -c @'
+import json
+import sys
+
+data = json.load(sys.stdin)
+keys = ("loc", "lloc", "sloc", "comments", "multi", "blank", "single_comments")
+
+for key in keys:
+    total = sum(file[key] for file in data.values())
+    print(f"{key.upper()}: {total}")
+'@
 }
 
 # ============================================================
-# === G) Distribution artifacts ===
+# === F) Build and validate distribution artifacts ===
 # ============================================================
 
-Invoke-Step "G1) Build source and wheel distributions" "uv build" {
+Invoke-Step "F1) Build source and wheel distributions" "uv build" {
     uv build
 }
 
-Invoke-Step "G2) Check distribution metadata" "uvx twine check dist/*" {
+Invoke-Step "F2) Check distribution metadata" "uvx twine check dist/*" {
     uvx twine check dist/*
+}
+
+# ============================================================
+# === R) Repository status ===
+# ============================================================
+
+Invoke-Step "R1) Stage final changes" "git add -A" {
+    git add -A
+}
+
+Invoke-Step "R2) Show repository status" "git status --short" {
+    git status --short
 }
 
 Write-Host ""
 Write-Host "============================================================"
-Write-Host "Release validation completed successfully."
+Write-Host "Repository validation completed successfully."
 Write-Host "============================================================"

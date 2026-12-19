@@ -248,7 +248,7 @@ formal theory content.
 
 - API documentation may be generated from Python docstrings.
 - Workflow documentation may describe how reference artifacts are loaded,
-  checked, scaffolded, and exported.
+  checked, and exported.
 - Formal definitions remain in the owning Lean repositories.
 
 ---

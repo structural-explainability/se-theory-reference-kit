@@ -1,41 +1,51 @@
 # ============================================================
-# pyproject.toml (Python project configuration)
+# pyproject.toml
 # ============================================================
-# Updated: 2026-10-16
-#
-# REQ: All Python src/ projects SHOULD include pyproject.toml.
-# WHAT: Defines project identity, dependencies, and build configuration.
-# WHY: Keeps Python project metadata and package requirements together.
-# CUSTOM: Update project identity, dependencies, and package paths.
+# Updated 2026-12-19 to follow Python packaging best practices.
+# See: https://packaging.python.org/en/latest/guides/writing-pyproject-toml/
+# Validate:
+# uvx --with packaging validate-pyproject pyproject.toml
 
 # ============================================================
-# === SECTION: PROJECT IDENTITY ===
+# === BUILD SYSTEM ===
 # ============================================================
+# REQ: A build system MUST be declared for package discovery and publishing.
+# REQ: All importable code MUST live under src/.
+# WHY src/ layout: Prevents accidental imports from the repo root and ensures
+# consistent behavior across IDEs, tests, CI, and PyPI.
+
+[build-system]
+requires = ["hatch-vcs", "hatchling"]
+build-backend = "hatchling.build"
+
+# ============================================================
+# === PROJECT ===
+# ============================================================
+# Standard [project] field order:
+# 1. Identity:     name, version (or dynamic), description, readme
+# 2. Attribution:  requires-python, license, license-files, authors
+# 3. Discovery:    keywords, classifiers
+# 4. Runtime:      dependencies, optional-dependencies
+# 5. Links:        urls.*
+# 6. Entry points: scripts.*, entry-points.*
 
 [project]
+
+# === 1. PROJECT IDENTITY ===
 name = "se-theory-reference-kit" # Package distribution name (lowercase and dashes).
+dynamic = ["version"]
 description = "Shared tooling for validating, scaffolding, and exporting Structural Explainability theory-reference artifacts."
 readme = "README.md"
+
+# === 2. PROJECT ATTRIBUTION ===
 requires-python = ">=3.15"
-dynamic = ["version"] # WHY: Version is computed from git tags at build time (see [tool.hatch.version] below).
-license = { file = "LICENSE" }
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [
     { name = "Structural Explainability", email = "se@structural-explainability.org" },
 ]
-classifiers = [
-    "Development Status :: 4 - Beta",
-    "Environment :: Console",
-    "Intended Audience :: Developers",
-    "Intended Audience :: Science/Research",
-    "License :: OSI Approved :: MIT License",
-    "Operating System :: OS Independent",
-    "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.15",
-    "Topic :: Software Development :: Libraries :: Python Modules",
-    "Topic :: Software Development :: Quality Assurance",
-    "Topic :: Text Processing :: Markup",
-    "Typing :: Typed",
-]
+
+# === 3. PROJECT DISCOVERY ===
 keywords = [
     "structural-explainability",
     "se-theory-reference-kit",
@@ -52,39 +62,25 @@ keywords = [
     "conformance",
 ]
 
-# ============================================================
-# === SECTION: PROJECT RUNTIME DEPENDENCIES ===
-# ============================================================
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.15",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Topic :: Software Development :: Quality Assurance",
+    "Topic :: Text Processing :: Markup",
+    "Typing :: Typed",
+]
 
+# === 4. PROJECT RUNTIME ===
+# REQ: Keep runtime dependencies minimal and focused on essential functionality.
 dependencies = []
 
-# ============================================================
-# === SECTION: DEVELOPMENT AND DOCUMENTATION DEPENDENCIES ===
-# ============================================================
-# These packages support developing, testing, and documenting the project.
-# They are not required to execute the project code.
-
-[dependency-groups]
-# WHY: Development and documentation tools support maintaining, validating,
-#      and documenting the project without becoming runtime dependencies.
-
-dev = [
-    # REQ.DEV.DEPS: Standard tools for Python development and validation.
-    "pytest",     # WHY: Run automated tests.
-    "pytest-cov", # WHY: Measure and report test coverage.
-    "ruff",       # WHY: Lint and format Python code.
-    "ty",         # WHY: Check Python types using static analysis.
-]
-
-docs = [
-    # REQ.DOCS.DEPS: Standard tools for generating project documentation.
-    "mkdocstrings[python]", # WHY: Generate API documentation from Python docstrings.
-    "zensical",             # WHY: Build the project documentation website.
-]
-
-[project.scripts]
-se-theory-reference-kit = "se_theory_reference_kit.cli:main"
-
+# === 5. PROJECT LINKS ===
 [project.urls]
 Homepage = "https://github.com/structural-explainability/se-theory-reference-kit"
 Repository = "https://github.com/structural-explainability/se-theory-reference-kit"
@@ -92,49 +88,85 @@ Documentation = "https://structural-explainability.github.io/se-theory-reference
 Issues = "https://github.com/structural-explainability/se-theory-reference-kit/issues"
 Changelog = "https://github.com/structural-explainability/se-theory-reference-kit/blob/main/CHANGELOG.md"
 
+# === 6. PROJECT ENTRY POINTS ===
+[project.scripts]
+se-theory-reference-kit = "se_theory_reference_kit.cli:main"
+
 # ============================================================
-# === SECTION: TOOL CONFIGURATION ===
+# === DEPENDENCY GROUPS ===
 # ============================================================
 
-# === UV (PYTHON ENVIRONMENT AND DEPENDENCY MANAGEMENT) ===
+[dependency-groups]
+# WHY: Development dependencies support maintaining and validating the project
+# but are not runtime dependencies or optional features of the published package.
+dev = [
+    "pytest",     # WHY: Test framework for unit and integration tests.
+    "pytest-cov", # WHY: Test coverage reporting for quality metrics and CI gating.
+    "ruff",       # WHY: Fast linting and formatting for Python code.
+    "ty",         # WHY: Type checking for static analysis and type safety.
+]
+
+docs = [
+    # REQ.DOCS.DEPS: External packages used to generate project documentation.
+    "zensical",
+    "mkdocstrings[python]", # WHY: Auto-generate API docs from docstrings.
+]
+
+# ============================================================
+# === TOOLS ===
+# ============================================================
+
+# === TOOL: HATCH BUILD TOOL ===
+
+[tool.hatch]
+# WHY: Version is derived from git tags at build time.
+version.source = "vcs"
+
+# Used when no git tags are present. Keep in sync with CITATION.cff.
+version.fallback-version = "0.4.1" # CUSTOM: Update with tags.
+
+# WHY: Allow hatch-vcs to find the Git root from isolated build contexts.
+version.raw-options.search_parent_directories = true
+
+# WHY: Accept semantic-version tags with or without a leading v.
+version.tag-pattern = "^(?:v)?(?P<version>\\d+\\.\\d+\\.\\d+)$"
+
+# WHY: Writes computed version into src/*/_version.py at build time.
+build.hooks.vcs.version-file = "src/se_theory_reference_kit/_version.py"
+
+build.targets.wheel.packages = ["src/se_theory_reference_kit"]
+
+build.targets.sdist.include = [
+    "src/se_theory_reference_kit",
+    "CHANGELOG.md",
+    "CITATION.cff",
+    "LICENSE",
+    "pyproject.toml",
+    "README.md",
+]
+
+# === TOOL: UV ===
 
 [tool.uv]
-# WHY: Install all dependency groups with the canonical uv sync.
+# WHY: Install all dependency groups defined by this repository by default.
+# This keeps the canonical setup command identical across project types while
+# allowing each repository to declare only the tooling it actually needs.
 default-groups = "all"
 
-# WHY: Give a bit of time to find hijacked releases before installing.
-# CUSTOM: Should match `uv run prek update --freeze --cooldown-days 7`
+# WHY: Allow time for newly published dependency releases to be evaluated.
 exclude-newer = "7 days"
 
-# ============================================================
-# === SECTION: BUILD SYSTEM ===
-# ============================================================
-#
-# WHAT: Defines how the project's Python package is built and installed.
-# WHY: Hatchling enables uv to install the local src/ package so
-#      Python modules and tests can import project code consistently.
-# REQ: All importable project code MUST live under src/.
-# CUSTOM: Match the package directory under src/ exactly.
-
-[build-system]
-build-backend = "hatchling.build"
-requires = ["hatchling", "hatch-vcs"]
-
-[tool.hatch.build.hooks.vcs]
-# WHY: Writes computed version into src/*/_version.py at build time.
-# CUSTOM: Must match src/ folders.
-version-file = "src/se_theory_reference_kit/_version.py"
-
-[tool.hatch.build.targets.wheel]
-# CUSTOM: Must match src/ folders.
-packages = ["src/se_theory_reference_kit"]
-
-[tool.hatch.version]
-# WHY: Version is derived from git tags.
-source = "vcs"
-tag-pattern = "^(?:v)?(?P<version>\\d+\\.\\d+\\.\\d+)$"
-
-[tool.hatch.version.raw-options]
-# WHY: Allow hatch-vcs to find the Git root when built from a subdirectory,
-# temporary build directory, or isolated build environment.
-search_parent_directories = true
+# REQ: Include in projects with Git-derived dynamic versions.
+# OBS: Omit from projects with fixed versions.
+# WHY: hatch-vcs computes the version at build time.
+#      uv reuses the editable build until a cache key changes.
+#      Rebuilding after commits or tag changes keeps installed
+#      version metadata consistent with Git history.
+# WHY: Setting cache-keys replaces uv's defaults, so explicitly
+#      include pyproject.toml to retain configuration detection.
+# OBS: Uncommitted source changes alone do not trigger a rebuild.
+# REQ: Commit before a recorded run to establish reproducibility.
+cache-keys = [
+    { file = "pyproject.toml" },
+    { git = { commit = true, tags = true } },
+]

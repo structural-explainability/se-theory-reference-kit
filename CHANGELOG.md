@@ -11,6 +11,10 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 
 ## [Unreleased]
 
+### Changed
+
+- Updated supporting files.
+
 ---
 
 ## [0.4.1] - 2026-10-16
@@ -237,29 +241,46 @@ Follow these steps exactly when creating a new release.
 1.1. CITATION.cff: update version and date-released
 1.2. CHANGELOG.md: add section, move unreleased entries, update links
 
-### Task 2. Validate
+### Task 2. Set up and Validate
 
-From PowerShell at the repository root:
+Recommended on Windows. Keep tools updated and check Markdown (requires extra tooling).
 
-```pwsh
-# set up or update Python environment
-.\sit.ps1
+```shell
+git update-git-for-windows
+uv self update
+uvx pup-clean@latest
+uvx pup-clean@latest --delete
+npx markdownlint-cli2 --fix
 
-# Update GitHub Actions and pin all action references to immutable SHAs.
-uvx gha-tools autoupdate --pin=all --write .github/workflows
-
-# Audit the resulting GitHub configuration for security findings.
-uvx zizmor@latest .github/
-# one informational notice is okay
-
-# Validate.
-uvx cffconvert --validate
-uvx se-manifest-schema validate-manifest --strict
-
-# check complexity; no output is good (all A or B)
+# check complexity; no output is good
 uvx radon cc src/se_theory_reference_kit -s -a -n C
+```
 
-# Check local command surface.
+Required. Update GitHub Actions and
+pin all action references to specific vx.y.z SHAs.
+Then audit the resulting GitHub configuration
+for security findings.
+Informational/ignored and some suppressed are fine.
+
+```shell
+uvx gha-tools@latest autoupdate --pin=all -s specific --write .github/workflows
+uvx zizmor@latest .github/
+```
+
+Always last. Get situated for release.
+If Mac/linux, use `bash sit.sh`.
+
+```shell
+./rel.ps1
+./sit.ps1
+uvx cffconvert --validate
+uvx --with packaging validate-pyproject pyproject.toml
+uvx se-manifest-schema validate-manifest --strict
+```
+
+Check local command surface and build.
+
+```shell
 uv run se-theory-reference-kit --help
 uv run se-theory-reference-kit validate --help
 uv run se-theory-reference-kit scaffold --help
