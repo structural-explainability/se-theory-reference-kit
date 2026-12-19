@@ -11,9 +11,31 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 
 ## [Unreleased]
 
+---
+
+## [0.5.0] - 2026-12-19
+
+### Added
+
+- `reference.exports` validation now fails when a source artifact lacks its
+  expected table but holds entries under another table name, so a table-name
+  mismatch can no longer export an empty list silently. An artifact with no
+  entry tables, an intentionally empty registry, still passes.
+- Regression tests: traceability entries survive export, a mismatched source
+  table fails validation, and an intentionally empty registry passes.
+
 ### Changed
 
 - Updated supporting files.
+
+### Fixed
+
+- Traceability export read a `[traceability]` table, while theory
+  repositories record entries as `[trace.<id>]` tables, so every generated
+  `traceability-registry.json` had an empty `traceability` list. The kit now
+  maps the `traceability` kind to the `trace` source table
+  (`SOURCE_TABLE_BY_KIND`); the payload key stays `traceability`.
+  Theory repositories should rerun `export` after upgrading.
 
 ---
 
@@ -238,8 +260,9 @@ Follow these steps exactly when creating a new release.
 
 ### Task 1. Update release metadata (manual edits)
 
-1.1. CITATION.cff: update version and date-released
-1.2. CHANGELOG.md: add section, move unreleased entries, update links
+1.1. `CHANGELOG.md`: add section, move unreleased entries, update links
+1.2. `CITATION.cff`: update version and date-released
+1.3. `pyproject.toml`: update [tool.hatch] `version.fallback-version`
 
 ### Task 2. Set up and Validate
 
@@ -327,7 +350,8 @@ git push origin :refs/tags/vX.Z.Y
 
 ## Links
 
-[Unreleased]: https://github.com/structural-explainability/se-theory-reference-kit/compare/v0.4.1...HEAD
+[Unreleased]: https://github.com/structural-explainability/se-theory-reference-kit/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/structural-explainability/se-theory-reference-kit/releases/tag/v0.5.0
 [0.4.1]: https://github.com/structural-explainability/se-theory-reference-kit/releases/tag/v0.4.1
 [0.4.0]: https://github.com/structural-explainability/se-theory-reference-kit/releases/tag/v0.4.0
 [0.3.1]: https://github.com/structural-explainability/se-theory-reference-kit/releases/tag/v0.3.1

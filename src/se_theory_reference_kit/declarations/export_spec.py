@@ -3,7 +3,12 @@
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Self, cast
+from typing import Final, Self, cast
+
+# WHY: Theory repositories record traceability entries as [trace.<id>] tables,
+#      while the surface kind is named "traceability". Without this mapping the
+#      export reads a missing [traceability] table and writes an empty list.
+SOURCE_TABLE_BY_KIND: Final[Mapping[str, str]] = {"traceability": "trace"}
 
 
 @dataclass(frozen=True, slots=True)
@@ -21,7 +26,7 @@ class ExportSpec:
         """Build export specs by joining [surface_kinds] and [export_map].
 
         Kit-owned convention for each non-catalog kind present in both maps:
-            source_table = kind
+            source_table = SOURCE_TABLE_BY_KIND.get(kind, kind)
             payload_key  = kind
             schema       = f"se-theory-{artifact_slug}-{kind}-registry"
         """
@@ -43,7 +48,7 @@ class ExportSpec:
             specs.append(
                 cls(
                     source_name=Path(source).name,
-                    source_table=kind,
+                    source_table=SOURCE_TABLE_BY_KIND.get(kind, kind),
                     output_name=Path(output).name,
                     schema=f"se-theory-{slug}-{kind}-registry",
                     payload_key=kind,
