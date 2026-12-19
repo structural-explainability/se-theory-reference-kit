@@ -3,8 +3,11 @@
 [![PyPI](https://img.shields.io/pypi/v/se-theory-reference-kit?logo=pypi&label=pypi)](https://pypi.org/project/se-theory-reference-kit/)
 [![Docs Site](https://img.shields.io/badge/docs-site-blue?logo=github)](https://structural-explainability.github.io/se-theory-reference-kit/)
 [![Repo](https://img.shields.io/badge/repo-GitHub-black?logo=github)](https://github.com/structural-explainability/se-theory-reference-kit)
-[![Python 3.15](https://img.shields.io/badge/python-3.15%2B-blue?logo=python)](./pyproject.toml)
-[![License](https://img.shields.io/badge/license-MIT-yellow.svg)](./LICENSE)
+[![Python versions](https://img.shields.io/pypi/pyversions/se-theory-reference-kit?logo=python)](https://pypi.org/project/se-theory-reference-kit/)
+[![uv managed](https://img.shields.io/badge/uv-managed-DE5FE9?logo=uv)](https://docs.astral.sh/uv/)
+[![ty type checked](https://img.shields.io/badge/ty-type_checked-DE5FE9)](https://docs.astral.sh/ty/)
+[![Zensical docs](https://img.shields.io/badge/Zensical-docs-blue)](https://zensical.org/)
+[![License](https://img.shields.io/badge/license-MIT-yellow.svg)](https://github.com/structural-explainability/se-theory-reference-kit/blob/main/LICENSE)
 
 [![CI](https://github.com/structural-explainability/se-theory-reference-kit/actions/workflows/ci-python-zensical.yml/badge.svg?branch=main)](https://github.com/structural-explainability/se-theory-reference-kit/actions/workflows/ci-python-zensical.yml)
 [![Docs-Deploy](https://github.com/structural-explainability/se-theory-reference-kit/actions/workflows/deploy-zensical.yml/badge.svg?branch=main)](https://github.com/structural-explainability/se-theory-reference-kit/actions/workflows/deploy-zensical.yml)
@@ -13,111 +16,139 @@
 [![Links](https://github.com/structural-explainability/se-theory-reference-kit/actions/workflows/links.yml/badge.svg?branch=main)](https://github.com/structural-explainability/se-theory-reference-kit/actions/workflows/links.yml)
 [![Dependabot](https://img.shields.io/badge/Dependabot-enabled-brightgreen.svg)](https://github.com/structural-explainability/se-theory-reference-kit/security)
 
-> Shared Python engine for validating, scaffolding, and exporting
-> Structural Explainability theory-reference artifacts
-> that mirror Lean public surfaces.
-
-For the full documentation, see [`docs/en/index.md`](./docs/en/index.md).
+Inspect, validate, scaffold, and export reference artifacts
+for [Structural Explainability](https://github.com/structural-explainability)
+theory repositories.
 
 ## Overview
 
-This project provides the shared Python infrastructure used by
-Structural Explainability theory repositories
-to maintain reference artifacts aligned with their Lean public surfaces.
+Structural Explainability theories are formalized in Lean.
+Their reference artifacts make public definitions, theorems,
+and relationships accessible to people and software.
 
-The kit owns generic loading, validation, scaffolding, and export machinery.
-Each theory repository owns its own public Lean surface
-declarations and export specifications.
+The SE Theory Reference Kit provides shared tooling for
+maintaining alignment between Lean declarations,
+structured TOML reference artifacts,
+generated JSON registries, and reference catalogs.
 
-## Install
+Each theory repository declares its own public Lean surface,
+reference artifacts, and export specifications.
+
+Lean source remains authoritative for formal semantics.
+
+## Quick Start
+
+Run with [uv](https://docs.astral.sh/uv/).
+No project installation is required.
 
 ```shell
-uv add se-theory-reference-kit
-uv sync
+uvx se-theory-reference-kit@latest --help
 ```
 
-## Usage
+From the root of a configured theory repository,
+inspect its declarations and validate its reference artifacts.
 
 ```shell
-uvx se-theory-reference-kit@latest export
-uvx se-theory-reference-kit@latest export --check
-uvx se-theory-reference-kit@latest catalog
-uvx se-theory-reference-kit@latest catalog --check
 uvx se-theory-reference-kit@latest inspect
+uvx se-theory-reference-kit@latest validate --strict
+```
+
+## Commands
+
+| Command    | Purpose                                              |
+| ---------- | ---------------------------------------------------- |
+| `inspect`  | Examine resolved theory reference declarations.      |
+| `validate` | Check reference artifacts and declarations.          |
+| `scaffold` | Scaffold reference artifacts from Lean declarations. |
+| `export`   | Generate JSON reference artifacts.                   |
+| `catalog`  | Generate the reference catalog.                      |
+
+### Inspect
+
+```shell
+uvx se-theory-reference-kit@latest inspect
+```
+
+### Validate
+
+```shell
 uvx se-theory-reference-kit@latest validate
 uvx se-theory-reference-kit@latest validate --strict
 ```
 
-## Developer
+### Scaffold
 
-### Clone Project Repository and Open in VS Code
-
-Open a machine terminal where you want the project:
+Preview proposed changes before generating reference artifacts.
 
 ```shell
-git clone https://github.com/structural-explainability/se-theory-reference-kit
-
-cd se-theory-reference-kit
-code .
+uvx se-theory-reference-kit@latest scaffold --dry-run
+uvx se-theory-reference-kit@latest scaffold
 ```
 
-### Manage Environment
+### Export
 
-Use VS Code Menu:
-View / Command Palette / `Developer: Reload Window` to refresh.
+Generate JSON reference artifacts or check whether existing
+artifacts are current.
 
 ```shell
-# set up or update Python environment
-# uvx pup-clean --delete
-uv self update
-uv python install
-uv lock --upgrade
-uv sync
-uv audit
-
-# set up and run git hooks
-uvx prek install --force
-uvx prek update
-git add -A
-uvx prek run --all-files
-# repeat if changes were made
-uvx prek run --all-files
-
-# Check
-uv run se-theory-reference-kit@latest export --help
-uv run se-theory-reference-kit@latest catalog --help
-uv run se-theory-reference-kit@latest inspect --help
-uv run se-theory-reference-kit@latest validate --help
-
-# run common chores
-uv run ruff format .
-uv run ruff check . --fix
-uv run ty check
-uv run python -m pytest
-uv run python -m zensical build
-
-# save progress
-git add -A
-git commit -m "update"
-git push -u origin main
+uvx se-theory-reference-kit@latest export
+uvx se-theory-reference-kit@latest export --check
 ```
+
+### Catalog
+
+Generate the reference catalog or check whether the existing
+catalog is current.
+
+```shell
+uvx se-theory-reference-kit@latest catalog
+uvx se-theory-reference-kit@latest catalog --check
+```
+
+## Optional Installation
+
+Install as a command-line tool.
+
+```shell
+uv tool install se-theory-reference-kit
+```
+
+Or add as a project dependency.
+
+```shell
+uv add se-theory-reference-kit
+```
+
+## Example Theory Repositories
+
+- [Persistence](https://github.com/structural-explainability/se-theory-persistence)
+- [Operational Identity](https://github.com/structural-explainability/se-theory-operational-identity)
+- [Identity Regimes](https://github.com/structural-explainability/se-theory-identity-regimes)
+- [Neutral Substrate](https://github.com/structural-explainability/se-theory-neutral-substrate)
+- [Structural Assurability](https://github.com/structural-explainability/se-theory-structural-assurability)
+
+---
 
 ## Authority Manifest
 
-[.accountability/surfaces.toml](./.accountability/surfaces.toml)
+[.accountability/surfaces.toml](https://github.com/structural-explainability/se-theory-reference-kit/blob/main/.accountability/surfaces.toml)
 
 ## Changelog
 
-[CHANGELOG.md](./CHANGELOG.md)
+[CHANGELOG.md](https://github.com/structural-explainability/se-theory-reference-kit/blob/main/CHANGELOG.md)
 
 ## Citation
 
-[CITATION.cff](./CITATION.cff)
+[CITATION.cff](https://github.com/structural-explainability/se-theory-reference-kit/blob/main/CITATION.cff)
+
+## Documentation
+
+[SE Theory Reference Kit Documentation](https://structural-explainability.github.io/se-theory-reference-kit/)
 
 ## License
 
-[MIT](./LICENSE)
+[MIT](https://github.com/structural-explainability/se-theory-reference-kit/blob/main/LICENSE)
 
 ## Repository Manifest
 
-[SE_MANIFEST.toml](./SE_MANIFEST.toml)
+[SE_MANIFEST.toml](https://github.com/structural-explainability/se-theory-reference-kit/blob/main/SE_MANIFEST.toml)
