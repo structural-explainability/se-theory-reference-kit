@@ -23,10 +23,12 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
   entry tables, an intentionally empty registry, still passes.
 - Regression tests: traceability entries survive export, a mismatched source
   table fails validation, and an intentionally empty registry passes.
+- .protocols/research.md
 
 ### Changed
 
 - Updated supporting files.
+- uvx pup-up@latest --write to update the tooling
 
 ### Fixed
 
@@ -36,18 +38,6 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
   maps the `traceability` kind to the `trace` source table
   (`SOURCE_TABLE_BY_KIND`); the payload key stays `traceability`.
   Theory repositories should rerun `export` after upgrading.
-
----
-
-## [0.4.1] - 2026-10-16
-
-### Added
-
-- .protocols/research.md
-
-### Changed
-
-- uvx pup-up@latest --write to update the tooling
 
 ---
 
@@ -352,7 +342,6 @@ git push origin :refs/tags/vX.Z.Y
 
 [Unreleased]: https://github.com/structural-explainability/se-theory-reference-kit/compare/v0.5.0...HEAD
 [0.5.0]: https://github.com/structural-explainability/se-theory-reference-kit/releases/tag/v0.5.0
-[0.4.1]: https://github.com/structural-explainability/se-theory-reference-kit/releases/tag/v0.4.1
 [0.4.0]: https://github.com/structural-explainability/se-theory-reference-kit/releases/tag/v0.4.0
 [0.3.1]: https://github.com/structural-explainability/se-theory-reference-kit/releases/tag/v0.3.1
 [0.3.0]: https://github.com/structural-explainability/se-theory-reference-kit/releases/tag/v0.3.0
