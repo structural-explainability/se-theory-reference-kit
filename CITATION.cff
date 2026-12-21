@@ -24,7 +24,7 @@ authors:
 repository-code: "https://github.com/structural-explainability/se-theory-reference-kit"
 url: "https://github.com/structural-explainability/se-theory-reference-kit"
 
-license: MIT
+license: Apache-2.0
 
 abstract: >
   SE Theory: Reference Kit is a shared Python package for Structural

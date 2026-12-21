@@ -11,6 +11,10 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 
 ## [Unreleased]
 
+### Changed
+
+- Changed license to Apache 2.0.
+
 ---
 
 ## [0.5.0] - 2026-12-19
@@ -334,8 +338,8 @@ Run this after `git push origin vX.Y.Z`; it will fail before that point.
 ## Only As Needed (delete a tag)
 
 ```shell
-git tag -d vX.Z.Y
-git push origin :refs/tags/vX.Z.Y
+git tag -d vX.Y.Z
+git push origin :refs/tags/vX.Y.Z
 ```
 
 ## Links
