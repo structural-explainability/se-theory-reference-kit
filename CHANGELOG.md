@@ -11,9 +11,20 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 
 ## [Unreleased]
 
+---
+
+## [0.6.0] - 2026-12-24
+
 ### Changed
 
+- Updated supporting files with `uvx pup-up@latest`.
 - Changed license to Apache 2.0.
+
+### Fixed
+
+- `lean.surface` validation compared the reference artifacts with themselves,
+  so a name that Lean does not declare still passed. It now confirms that each
+  public `lean_symbol` is declared in its `source_module`.
 
 ---
 
@@ -269,8 +280,10 @@ uvx pup-clean@latest
 uvx pup-clean@latest --delete
 npx markdownlint-cli2 --fix
 
-# check complexity; no output is good
-uvx radon cc src/se_theory_reference_kit -s -a -n C
+# check complexity; no output is good C or below is good
+uvx radon cc src -s -a -n C
+uvx radon cc src -s -a
+uvx radon mi src -s
 ```
 
 Required. Update GitHub Actions and
@@ -344,7 +357,8 @@ git push origin :refs/tags/vX.Y.Z
 
 ## Links
 
-[Unreleased]: https://github.com/structural-explainability/se-theory-reference-kit/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/structural-explainability/se-theory-reference-kit/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/structural-explainability/se-theory-reference-kit/releases/tag/v0.6.0
 [0.5.0]: https://github.com/structural-explainability/se-theory-reference-kit/releases/tag/v0.5.0
 [0.4.0]: https://github.com/structural-explainability/se-theory-reference-kit/releases/tag/v0.4.0
 [0.3.1]: https://github.com/structural-explainability/se-theory-reference-kit/releases/tag/v0.3.1

@@ -21,7 +21,7 @@ The defaults are never edited by a consumer; extend() returns a new registry.
 Default order:
   1. reference.index              reference/index.toml exists and parses
   2. reference.artifacts          declared reference artifacts exist and parse
-  3. lean.surface                 declared public surface is covered
+  3. lean.surface                 public names are declared in Lean source
   4. exports.current             generated exports are current
   5. structural.strict.no-todo    no unfinished-work markers (strict-only)
 """
